@@ -1,6 +1,7 @@
 import dotenv from 'dotenv'
-dotenv.config()
-
+dotenv.config({
+    path: "./.env"
+})
 import app from './app.js'
 
 import connectDb from './config/database.js'
@@ -17,3 +18,5 @@ const startServer = async () => {
         console.error("Server failed: ", error.message)
     }
 };
+
+startServer();
