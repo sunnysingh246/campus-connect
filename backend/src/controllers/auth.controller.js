@@ -1,4 +1,4 @@
-import user from "../models/user.model";
+import user from "../models/user.model.js";
 
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
@@ -6,7 +6,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 
 import generateToken from "../utils/generateTken.js";
 import cookieOption from "../utils/cookieOption.js";
-import user from "../models/user.model";
+
 
 
 //Register user

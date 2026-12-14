@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 
 import healthcheckRouter from "./routes/healthcheck.routes.js"
 import errorMiddleware from "./middlewares/error.middleware.js";
+import authRouter from "./routes/auth.routes.js"
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.use(cookieParser());
 
 // API Routes
 app.use("/api/v1/healthcheck", healthcheckRouter);
+app.use("/api/v1/auth", authRouter);
 
 // 404 Handler
 app.use((req, res, next) => {

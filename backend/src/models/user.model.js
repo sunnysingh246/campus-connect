@@ -51,7 +51,7 @@ userSchema.pre("save", async function () {
 });
 
 //compare password
-userSchema.methhods.ispasswordCorrect = async function () {
+userSchema.methods.ispasswordCorrect = async function () {
     return await bcrypt.hash(password, this.password)
 };
 
