@@ -116,15 +116,19 @@ const logoutUser = asyncHandler(async (req, res) => {
 //get current user
 const getCurrentUser = asyncHandler(async (req, res) => {
 
+    const user = req.user.toObject();
+
+    delete user.password;
+
     return res
         .status(200)
         .json(
             new ApiResponse(
                 200,
-                req.user,
-                "user fetched successfully"
+                user,
+                "User fetched successfully"
             )
-        )
+        );
 });
 
 
