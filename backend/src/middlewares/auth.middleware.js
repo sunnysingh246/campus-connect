@@ -7,9 +7,11 @@ import asyncHandler from "../utils/asyncHandler.js";
 
 const verifyJWT = asyncHandler(async (req, res, next) => {
 
-    const token =
-        req.cookies?.accessToken ||
-        req.headers.authorization?.replace("Bearer ", "");
+    const authHeader = req.get("authorization");
+    const token = req.cookies?.accessToken ||
+        (typeof authHeader === "string" && /^Bearer\s+/i.test(authHeader)
+            ? authHeader.replace(/^Bearer\s+/i, "").trim()
+            : null);
 
     if (!token) {
         throw new ApiError(401, "Unauthorized request");

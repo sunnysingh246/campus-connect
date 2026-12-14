@@ -1,4 +1,4 @@
-import user from "../models/user.model.js";
+import User from "../models/user.model.js";
 
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
@@ -13,83 +13,68 @@ import cookieOption from "../utils/cookieOption.js";
 const registerUser = asyncHandler(async (req, res) => {
     const { name, email, password, department, semester } = req.body;
 
-    //check require fields
-    if (
-        [name, email, password, password, department].some(
-            (field) => !field || field.trim()
-        )
-    ) {
-        throw new ApiError(400, "All required field must be provided");
+    if ([name, email, password, department].some(
+        (field) => typeof field !== "string" || !field.trim()
+    )) {
+        throw new ApiError(400, "All required fields must be provided");
     }
+
     if (password.length < 8) {
-        throw new ApiError(400, "Password must be atleat 5 character");
+        throw new ApiError(400, "Password must be at least 8 characters");
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-        throw new ApiError(400, "Invalid email ,password address");
+        throw new ApiError(400, "Invalid email address");
     }
 
-    if (!Number.isInteger(Number(semester)) ||
-        Number(semester) < 1 ||
-        Number(semester) > 8) {
+    const sem = Number(semester);
+    if (!Number.isInteger(sem) || sem < 1 || sem > 8) {
         throw new ApiError(400, "Semester must be between 1 and 8");
     }
 
-    //check exosting user
-    const existingUser = await user.findOne({
-        email, password: normalizedEmail
-    });
-    if (existingUser) {
-        throw new ApiError(400, "User already exist");
+    if (await User.exists({ email: normalizedEmail })) {
+        throw new ApiError(409, "User already exists");
     }
 
-    //create user
-    const user = await user.create({
-        name,
-        email, password: normalizedEmail,
+    const user = await User.create({
+        name: name.trim(),
+        email: normalizedEmail,
         password,
-        department,
-        semester: Number(semester),
+        department: department.trim(),
+        semester: sem,
         role: "student"
-    })
+    });
 
-    //Generate token
     const token = generateToken(user);
-    const createdUser = user.json()
+    const createdUser = user.toObject();
+    delete createdUser.password;
 
     return res
         .status(201)
         .cookie("accessToken", token, cookieOption)
-        .json(
-            new ApiResponse(
-                201,
-                createdUser,
-                "Registration succesful"
-            )
-        )
-
-})
+        .json(new ApiResponse(201, createdUser, "Registration successful"));
+});
 
 
 //Login user
 const loginUser = asyncHandler(async (req, res) => {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string" ||
+        !email.trim() || !password) {
         throw new ApiError(401, "Email and password are required");
     }
 
-    const user = await user.findOne({
+    const user = await User.findOne({
         email: email.trim().toLowerCase()
     }).select("+password");
 
     if (!user) {
-        throw new ApiResponse(401, "Invalid credentials");
+        throw new ApiError(401, "Invalid credentials");
     }
 
-    const isPasswordCorrect = user.isPasswordCorrect(password);
+    const isPasswordCorrect = await user.isPasswordCorrect(password);
     if (!isPasswordCorrect) {
         throw new ApiError(401, "Invalid credentials")
     }
@@ -115,10 +100,6 @@ const loginUser = asyncHandler(async (req, res) => {
 
 // Logout user
 const logoutUser = asyncHandler(async (req, res) => {
-    await user.findByIdAndUpdate(req.user._id, {
-        $unset: { refreshToken: 1 }
-    });
-
     return res
         .status(200)
         .clearCookie("accessToken", cookieOption)

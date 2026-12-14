@@ -12,7 +12,7 @@ router.get("/", asyncHandler(async (req, res) => {
     if (dbStatus !== 1) {
         return res.status(500).json({
             success: false,
-            message: "Database ia not connected."
+            message: "Database is not connected."
         });
     }
 
@@ -22,7 +22,7 @@ router.get("/", asyncHandler(async (req, res) => {
             server: "Running",
             database: "connected"
         },
-            "campus is healthy"
+            "Campus is healthy"
         )
     );
 }))
