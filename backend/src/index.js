@@ -1,6 +1,6 @@
-import dotenv from "dotenv";
+import "dotenv/config"
 
-dotenv.config({ path: "./.env" });
+//dotenv.config({ path: "./.env" });
 
 import app from "./app.js";
 import connectDB from "./config/database.js";

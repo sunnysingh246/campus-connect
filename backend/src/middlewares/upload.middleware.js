@@ -1,5 +1,5 @@
 import multer from "multer"
-import ApiError from "../utils/apiError"
+import ApiError from "../utils/apiError.js"
 
 const storage = multer.memoryStorage()
 

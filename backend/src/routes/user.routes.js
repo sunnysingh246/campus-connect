@@ -1,8 +1,10 @@
 import { Router } from "express";
+import upload from "../middlewares/upload.middleware.js"
 
 import {
     getUserProfile,
-    updateUserProfile
+    updateUserProfile,
+    uploadProfilePicture
 } from "../controllers/user.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -17,5 +19,11 @@ router.get("/profile", getUserProfile);
 
 // Update profile
 router.patch("/profile", updateUserProfile);
+
+router.patch(
+    "/profile/picture",
+    upload.single("profilePicture"),
+    uploadProfilePicture
+);
 
 export default router;

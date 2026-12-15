@@ -2,6 +2,10 @@ import User from "../models/user.model.js";
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import imagekit from "../config/imagekit.js";
+import { toFile } from "@imagekit/nodejs";
+import { randomUUID } from "crypto";
+
 
 
 //Get user profile
@@ -126,7 +130,56 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 });
 
 
+//Upload prorile picture
+const uploadProfilePicture = asyncHandler(async (req, res) => {
+
+    if (!req.file) {
+        throw new ApiError(400, "Plese upload an image");
+    }
+
+    const fileExtension = req.file.originalname.split(".").pop();
+    const fileName = `profile-${randomUUID()}.${fileExtension}`
+
+    //upload image to imagekit 
+    const uploadResponse = await imagekit.files.upload({
+        file: await toFile(req.file.buffer, fileName),
+        fileName,
+        folder: "/campusConnect/profiles"
+    });
+
+    //update user profile
+    const updatedUser = User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $set: {
+                profilePicture: uploadResponse.url
+            }
+        },
+        {
+            new: true,
+            runValidators: true
+        }
+    );
+
+    if (!updatedUser) {
+        throw new ApiError(404, "User not found")
+    }
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(
+                200,
+                updatedUser,
+                "Profile picture updated successfully."
+            )
+        )
+
+})
+
+
 export {
     getUserProfile,
-    updateUserProfile
+    updateUserProfile,
+    uploadProfilePicture
 };
