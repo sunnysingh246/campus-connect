@@ -7,6 +7,7 @@ import errorMiddleware from "./middlewares/error.middleware.js";
 import authRouter from "./routes/auth.routes.js";
 import userRouter from "./routes/user.routes.js"
 import uploadRouter from "./routes/upload.routes.js"
+import postRouter from "./routes/post.routes.js"
 
 const app = express();
 
@@ -29,6 +30,8 @@ app.use("/api/v1/healthcheck", healthcheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/upload", uploadRouter);
+app.use("/api/v1/posts", postRouter);
+
 
 // 404 Handler
 app.use((req, res, next) => {

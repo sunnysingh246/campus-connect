@@ -3,7 +3,7 @@ import { types } from "node:util";
 
 
 const postSchema = new mongoose.Schema({
-    
+
     author: {
         type: mongoose.Types.ObjectId,
         ref: "User",
@@ -24,7 +24,7 @@ const postSchema = new mongoose.Schema({
 
     likes: [
         {
-            type: mongoose > types.ObjectId,
+            type:mongoose.Types.ObjectId,
             ref: "User"
         },
 
