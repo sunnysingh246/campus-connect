@@ -8,7 +8,7 @@ import {
 } from "../controllers/post.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
-import { create } from "node:domain";
+
 
 const router = Router()
 
@@ -26,3 +26,4 @@ router.delete("/:postId", verifyJWT, deletePost);
 
 
 export default router;
+

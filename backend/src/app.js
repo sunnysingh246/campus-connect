@@ -26,9 +26,9 @@ app.use(express.urlencoded({
 app.use(cookieParser());
 
 // API Routes
-app.use("/api/v1/healthcheck", healthcheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
+app.use("/api/v1/healthcheck", healthcheckRouter);
 app.use("/api/v1/upload", uploadRouter);
 app.use("/api/v1/posts", postRouter);
 

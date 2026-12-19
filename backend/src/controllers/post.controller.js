@@ -86,9 +86,36 @@ const deletePost = asyncHandler(async (req, res) => {
 });
 
 
+//Like posts
+const likePost = asyncHandler(async (req, res) => {
+    const { postID } = req.params;
+    const post = await Post.findById(postID)
+
+    if (!post) {
+        throw new ApiError(404, "Post not found");
+    }
+
+    const alreadyLikedPost = post.likes.some(
+        (id) => id.toString() === req.User._id.toString()
+    )
+    if (alreadyLikedPost) {
+        throw new ApiError(400), "You have already liked the post"
+    }
+
+    post.likes.push(req.user._id)
+
+    await post.save();
+
+    return res.status(200).json(
+        new ApiResponse(200, post, "Post liked successfully")
+    )
+})
+
+
 export {
     createPost,
     getAllPost,
     updatePost,
-    deletePost
+    deletePost,
+    likePost
 };
