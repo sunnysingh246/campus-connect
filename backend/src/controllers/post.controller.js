@@ -118,7 +118,7 @@ const unlikePost = asyncHandler(async (req, res) => {
     const post = await Post.findById(postID);
 
     if (!post) {
-        throw new ApiError(404, "Posty not found")
+        throw new ApiError(404, "Post not found")
     }
     post.likes = post.likes.filter(
         (id) => id.toString() !== req.user._id.toString()

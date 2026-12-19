@@ -4,7 +4,9 @@ import {
     createPost,
     getAllPost,
     updatePost,
-    deletePost
+    deletePost,
+    likePost,
+    unlikePost
 } from "../controllers/post.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -23,6 +25,12 @@ router.patch("/", verifyJWT, updatePost);
 
 //Delete a post
 router.delete("/:postId", verifyJWT, deletePost);
+
+// Like a post
+router.post("/:postId/like", verifyJWT, likePost);
+
+// Unlike a post
+router.delete("/:postId/like", verifyJWT, unlikePost);
 
 
 export default router;
