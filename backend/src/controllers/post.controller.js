@@ -109,13 +109,32 @@ const likePost = asyncHandler(async (req, res) => {
     return res.status(200).json(
         new ApiResponse(200, post, "Post liked successfully")
     )
-})
+});
 
+
+//Unlike post
+const unlikePost = asyncHandler(async (req, res) => {
+    const { postID } = req.params;
+    const post = await Post.findById(postID);
+
+    if (!post) {
+        throw new ApiError(404, "Posty not found")
+    }
+    post.likes = post.likes.filter(
+        (id) => id.toString() !== req.user._id.toString()
+    );
+    await post.save()
+
+    return res.status(200).json(
+        new ApiResponse(200, "Post unliked successfully")
+    )
+});
 
 export {
     createPost,
     getAllPost,
     updatePost,
     deletePost,
-    likePost
+    likePost,
+    unlikePost
 };
