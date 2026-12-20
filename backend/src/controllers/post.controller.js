@@ -2,6 +2,7 @@ import Post from "../models/post.model.js";
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import User from "../models/user.model.js"
 
 
 //Create new post
@@ -26,14 +27,61 @@ const createPost = asyncHandler(async (req, res) => {
 
 
 //Get all post
-const getAllPost = asyncHandler(async (req, res) => {
-    const post = await Post.find()
+const getAllPosts = asyncHandler(async (req, res) => {
+
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
+
+    const search = req.query.search?.trim() || "";
+    const department = req.query.department?.trim() || "";
+
+    const skip = (page - 1) * limit;
+
+    // Create filter
+    const filter = {};
+
+    // Search posts by content
+    if (search) {
+        filter.content = {
+            $regex: search,
+            $options: "i"
+        };
+    }
+
+    // Filter posts by department
+    if (department) {
+        const users = await User.find({
+            department: {
+                $regex: `^${department}$`,
+                $options: "i"
+            }
+        }).select("_id");
+
+        const authorIds = users.map(user => user._id);
+
+        filter.author = { $in: authorIds };
+    }
+
+    const posts = await Post.find(filter)
         .populate("author", "name profilePicture department semester")
         .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
 
-    return res
-        .status(200)
-        .json(new ApiResponse(200, post, "Post fetched successfully"))
+    const totalPosts = await Post.countDocuments(filter);
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {
+                posts,
+                currentPage: page,
+                totalPages: Math.ceil(totalPosts / limit),
+                totalPosts
+            },
+            "Posts fetched successfully"
+        )
+    );
 });
 
 
