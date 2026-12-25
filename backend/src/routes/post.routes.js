@@ -2,7 +2,7 @@ import { Router } from "express"
 
 import {
     createPost,
-    getAllPosts,
+    getAllPost,
     updatePost,
     deletePost,
     likePost,
@@ -18,7 +18,7 @@ const router = Router()
 router.post("/", verifyJWT, createPost);
 
 //Get all post
-router.get("/", getAllPosts);
+router.get("/",getAllPost);
 
 //update a post
 router.patch("/", verifyJWT, updatePost);

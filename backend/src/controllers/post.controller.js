@@ -3,6 +3,7 @@ import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import User from "../models/user.model.js"
+import Comment from "../models/comment.model.js"
 
 
 //Create new post
@@ -27,15 +28,23 @@ const createPost = asyncHandler(async (req, res) => {
 
 
 //Get all posts
-const getAllPosts = asyncHandler(async (req, res) => {
-
+const getAllPost = asyncHandler(async (req, res) => {
+    // Pagination
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
 
+    const skip = (page - 1) * limit;
+
+    const sortBy = req.query.sortBy || "latest";
+
+    let sortOption = { createdAt: -1 };
+
+    if (sortBy === "oldest") {
+        sortOption = { createdAt: 1 };
+    }
+    // Search and department
     const search = req.query.search?.trim() || "";
     const department = req.query.department?.trim() || "";
-
-    const skip = (page - 1) * limit;
 
     // Create filter
     const filter = {};
@@ -62,19 +71,37 @@ const getAllPosts = asyncHandler(async (req, res) => {
         filter.author = { $in: authorIds };
     }
 
+    // Fetch posts
     const posts = await Post.find(filter)
         .populate("author", "name profilePicture department semester")
-        .sort({ createdAt: -1 })
+        .sort(sortOption)
         .skip(skip)
         .limit(limit);
 
+    // Total posts
     const totalPosts = await Post.countDocuments(filter);
 
+    // Add like count and comment count
+    const postsWithCounts = await Promise.all(
+        posts.map(async (post) => {
+            const commentCount = await Comment.countDocuments({
+                post: post._id
+            });
+
+            return {
+                ...post.toObject(),
+                likeCount: post.likes.length,
+                commentCount
+            };
+        })
+    );
+
+    // Response
     return res.status(200).json(
         new ApiResponse(
             200,
             {
-                posts,
+                posts: postsWithCounts,
                 currentPage: page,
                 totalPages: Math.ceil(totalPosts / limit),
                 totalPosts
@@ -83,6 +110,7 @@ const getAllPosts = asyncHandler(async (req, res) => {
         )
     );
 });
+
 
 //Update a post
 const updatePost = asyncHandler(async (req, res) => {
@@ -177,11 +205,14 @@ const unlikePost = asyncHandler(async (req, res) => {
     )
 });
 
+
+
+
 export {
     createPost,
-    getAllPosts,
+    getAllPost,
     updatePost,
     deletePost,
     likePost,
-    unlikePost  
+    unlikePost
 };
