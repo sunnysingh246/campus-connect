@@ -29,12 +29,17 @@ const createPost = asyncHandler(async (req, res) => {
 
 //Get all posts
 const getAllPost = asyncHandler(async (req, res) => {
-    // Pagination
+
+    //Pagination
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
-
     const skip = (page - 1) * limit;
 
+    // Search and department
+    const search = req.query.search?.trim() || "";
+    const department = req.query.department?.trim() || "";
+
+    //Sorting
     const sortBy = req.query.sortBy || "latest";
 
     let sortOption = { createdAt: -1 };
@@ -42,11 +47,8 @@ const getAllPost = asyncHandler(async (req, res) => {
     if (sortBy === "oldest") {
         sortOption = { createdAt: 1 };
     }
-    // Search and department
-    const search = req.query.search?.trim() || "";
-    const department = req.query.department?.trim() || "";
 
-    // Create filter
+    //Create filter
     const filter = {};
 
     // Search posts by content
@@ -57,7 +59,7 @@ const getAllPost = asyncHandler(async (req, res) => {
         };
     }
 
-    // Filter posts by department
+    // Department filtering
     if (department) {
         const users = await User.find({
             department: {
@@ -71,32 +73,65 @@ const getAllPost = asyncHandler(async (req, res) => {
         filter.author = { $in: authorIds };
     }
 
-    // Fetch posts
-    const posts = await Post.find(filter)
-        .populate("author", "name profilePicture department semester")
-        .sort(sortOption)
-        .skip(skip)
-        .limit(limit);
+    //Fetch posts
+    let posts;
 
-    // Total posts
+    if (sortBy === "mostLiked") {
+
+        posts = await Post.aggregate([
+            { $match: filter },
+            {
+                $addFields: {
+                    likeCount: {
+                        $size: { $ifNull: ["$likes", []] }
+                    }
+                }
+            },
+            { $sort: { likeCount: -1, createdAt: -1 } },
+            { $skip: skip },
+            { $limit: limit }
+        ]);
+
+        posts = await Post.populate(posts, {
+            path: "author",
+            select: "name profilePicture department semester"
+        });
+
+    } else {
+
+        posts = await Post.find(filter)
+            .populate("author", "name profilePicture department semester")
+            .sort(sortOption)
+            .skip(skip)
+            .limit(limit);
+
+    }
+
+    //Total posts
     const totalPosts = await Post.countDocuments(filter);
 
-    // Add like count and comment count
+    // 7. Add like count and comment count
     const postsWithCounts = await Promise.all(
         posts.map(async (post) => {
+
             const commentCount = await Comment.countDocuments({
                 post: post._id
             });
 
+            const likeCount = post.likes?.length ??
+                post.likeCount ??
+                0;
+
             return {
                 ...post.toObject(),
-                likeCount: post.likes.length,
+                likeCount,
                 commentCount
             };
+
         })
     );
 
-    // Response
+    // Final response
     return res.status(200).json(
         new ApiResponse(
             200,
@@ -109,7 +144,9 @@ const getAllPost = asyncHandler(async (req, res) => {
             "Posts fetched successfully"
         )
     );
+
 });
+
 
 
 //Update a post
