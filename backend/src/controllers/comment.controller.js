@@ -3,6 +3,7 @@ import Post from "../models/post.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
+import Notification from "../models/notification.model.js";
 
 
 //Create a comment
@@ -10,25 +11,39 @@ const createComment = asyncHandler(async (req, res) => {
     const { postId } = req.params;
     const { content } = req.body;
 
-    if (!content.trim()) {
-        throw new ApiError(400, "Comment can't be empty")
+    if (!content || !content.trim()) {
+        throw new ApiError(400, "Comment can't be empty");
     }
 
     const post = await Post.findById(postId);
+
     if (!post) {
-        throw new ApiError(404, "Post not found")
+        throw new ApiError(404, "Post not found");
     }
 
     const comment = await Comment.create({
         post: postId,
         author: req.user._id,
         content
-    })
+    });
 
-    return res.status(200).json(
+    // Create notification (don't notify yourself)
+    if (post.author.toString() !== req.user._id.toString()) {
+        await Notification.create({
+            recipient: post.author,
+            sender: req.user._id,
+            type: "comment",
+            post: post._id,
+            comment: comment._id,
+            message: `${req.user.name} commented on your post`
+        });
+    }
+
+    return res.status(201).json(
         new ApiResponse(201, comment, "Comment added successfully")
     );
 });
+
 
 //Get all comment of a post
 const getPostComments = asyncHandler(async (req, res) => {

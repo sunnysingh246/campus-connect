@@ -4,6 +4,7 @@ import ApiResponse from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import User from "../models/user.model.js"
 import Comment from "../models/comment.model.js"
+import Notification from "../models/notification.model.js";
 
 
 //Create new post
@@ -201,26 +202,42 @@ const deletePost = asyncHandler(async (req, res) => {
 //Like posts
 const likePost = asyncHandler(async (req, res) => {
     const { postID } = req.params;
-    const post = await Post.findById(postID)
+
+    const post = await Post.findById(postID);
 
     if (!post) {
         throw new ApiError(404, "Post not found");
     }
 
+    // Check if user already liked the post
     const alreadyLikedPost = post.likes.some(
-        (id) => id.toString() === req.User._id.toString()
-    )
+        (id) => id.toString() === req.user._id.toString()
+    );
+
     if (alreadyLikedPost) {
-        throw new ApiError(400), "You have already liked the post"
+        throw new ApiError(400, "You have already liked the post");
     }
 
-    post.likes.push(req.user._id)
+    // Add user's ID to likes
+    post.likes.push(req.user._id);
 
+    // Save the post
     await post.save();
+
+    // Create notification (don't notify yourself)
+    if (post.author.toString() !== req.user._id.toString()) {
+        await Notification.create({
+            recipient: post.author,
+            sender: req.user._id,
+            type: "like",
+            post: post._id,
+            message: `${req.user.name} liked your post`
+        });
+    }
 
     return res.status(200).json(
         new ApiResponse(200, post, "Post liked successfully")
-    )
+    );
 });
 
 
