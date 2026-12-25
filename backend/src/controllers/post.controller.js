@@ -26,7 +26,7 @@ const createPost = asyncHandler(async (req, res) => {
 });
 
 
-//Get all post
+//Get all posts
 const getAllPosts = asyncHandler(async (req, res) => {
 
     const page = Math.max(1, parseInt(req.query.page) || 1);
@@ -83,7 +83,6 @@ const getAllPosts = asyncHandler(async (req, res) => {
         )
     );
 });
-
 
 //Update a post
 const updatePost = asyncHandler(async (req, res) => {
@@ -180,9 +179,9 @@ const unlikePost = asyncHandler(async (req, res) => {
 
 export {
     createPost,
-    getAllPost,
+    getAllPosts,
     updatePost,
     deletePost,
     likePost,
-    unlikePost
+    unlikePost  
 };
