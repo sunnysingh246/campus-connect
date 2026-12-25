@@ -71,3 +71,33 @@ const markAllAsRead = asyncHandeler(async (req, res) => {
         "All notofication marked as read"
     )
 })
+
+//Delete notification
+const deleteNotification = asyncHandeler(async (req, res) => {
+
+    const { notificationId } = req.params;
+
+    const notification = await Notification.findOneAndDelete({
+        _id: notificationId,
+        recipient: req.user._id
+    });
+
+    if (!notification) {
+        throw new ApiError(404, "Notification not found")
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {},
+            "Notification deleted successfully"
+        )
+    );
+});
+
+export {
+    getNotification,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification
+}
