@@ -26,7 +26,7 @@ const notificationSchema = new mongoose.Schema({
     },
     message: {
         type: String,
-        required: True
+        required: true
     },
     isRead: {
         type: Boolean,
@@ -34,6 +34,6 @@ const notificationSchema = new mongoose.Schema({
     }
 }, { timestamps: true })
 
-const Notification = mongoose.Model("Notification", notificationSchema)
+const Notification = mongoose.model("Notification", notificationSchema);
 
 export default Notification;
