@@ -20,6 +20,11 @@ const commentSchema = new mongoose.Schema(
             required: true,
             trim: true,
             maxLength: 1000
+        },
+        parentComment: {
+            type: mongoose.Types.ObjectId,
+            ref: "Comment",
+            default: null
         }
     }, { timestamps: true }
 );

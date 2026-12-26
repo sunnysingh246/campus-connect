@@ -82,10 +82,53 @@ const deleteComment = asyncHandler(async (req, res) => {
     );
 });
 
+//Reply to comment
+const replyToComment = asyncHandler(async (req, res) => {
+    const { commentId } = req.params;
+    const { content } = req.body;
+
+    //validate reply content
+    if (!content || !content.trim()) {
+        throw new ApiError(400, "Reply cannot be empty")
+    }
+
+    //Find parent comment
+    const parentComment = await Comment.findById(commentId);
+
+    if (!parentComment) {
+        throw new ApiError(404, "Comment not found");
+    }
+
+    //Create a reply
+    const reply = await Comment.create({
+        post: parentComment.post,
+        author: req.user._id,
+        content,
+        parentComment: parentComment._id
+    });
+
+    //Notify original commentator(not reply yourself)
+    if (parentComment.author.toString() !== req.user._id.toString()) {
+        await Notification.create({
+            recipient: parentComment.author,
+            sender: req.user._id,
+            type: "reply",
+            post: parentComment.post,
+            comment: reply._id,
+            message: `${req.user.name} replied to your comment`
+        });
+    }
+
+    return res.status(201).json(
+        new ApiResponse(200, reply, "Reply added successfully")
+    )
+})
+
 
 export {
     createComment,
     getPostComments,
-    deleteComment
+    deleteComment,
+    replyToComment
 };
 

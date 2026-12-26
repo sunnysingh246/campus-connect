@@ -2,7 +2,8 @@ import { Router } from "express"
 import {
     createComment,
     getPostComments,
-    deleteComment
+    deleteComment,
+    replyToComment
 } from "../controllers/comment.controller.js";
 
 
@@ -18,5 +19,8 @@ router.get("/:postId", verifyJWT, getPostComments);
 
 // Delete a comment
 router.delete("/:commentId", verifyJWT, deleteComment);
+
+//Replt to comment
+router.post("/:commentId/reply", verifyJWT, replyToComment);
 
 export default router;
