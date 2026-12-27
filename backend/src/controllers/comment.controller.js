@@ -55,12 +55,35 @@ const getPostComments = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Post not found")
     }
 
-    const comments = await Comment.find({ post: postId })
+    //fetch only parent comment
+    const comments = await Comment.find({
+        post: postId,
+        parentComment: null
+    })
         .populate("author", "name profilePicture")
         .sort({ createdAt: -1 });
 
+    //fetch reply for each comment
+    const commentWithReplies = await Promise.all(
+        comments.map(async (comment) => {
+            const replies = await Comment.find({
+                parentComment: comment._id
+            })
+                .populate("author", "name profilePicture")
+                .sort({ createdAt: -1 })
+
+            return {
+                ...comment.toObject(),
+                replies
+            };
+        })
+    );
     return res.status(200).json(
-        new ApiResponse(200, comments, "Comments fetced successfully")
+        new ApiResponse(
+            200,
+            commentWithReplies,
+            "comments fetched successfully"
+        )
     );
 });
 
