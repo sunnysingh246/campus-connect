@@ -145,13 +145,31 @@ const replyToComment = asyncHandler(async (req, res) => {
     return res.status(201).json(
         new ApiResponse(200, reply, "Reply added successfully")
     )
-})
+});
+
+
+//Unread notification count
+const getUnreadNotificationCount = asyncHandler(async (req, res) => {
+    const unreadCount = Notification.countDocuments({
+        recipient: req.user._id,
+        isRead: false
+    })
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            { unreadCount },
+            "unread notifications fetched successfully"
+        )
+    );
+});
 
 
 export {
     createComment,
     getPostComments,
     deleteComment,
-    replyToComment
+    replyToComment,
+    getUnreadNotificationCount
 };
 
