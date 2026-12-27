@@ -149,7 +149,6 @@ const getAllPost = asyncHandler(async (req, res) => {
 });
 
 
-
 //Update a post
 const updatePost = asyncHandler(async (req, res) => {
     const { content } = req.body
@@ -308,6 +307,30 @@ const unsavePost = asyncHandler(async (req, res) => {
     );
 });
 
+//Get saved post
+const getSavedPosts = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user._id)
+        .populate({
+            path: "savedPosts",
+            populate: {
+                path: "author",
+                select: "name profilePicture department semester"
+            }
+        });
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            user.savedPost,
+            "Saved posts fetched successfully"
+        )
+    );
+});
+
 export {
     createPost,
     getAllPost,
@@ -316,5 +339,6 @@ export {
     likePost,
     unlikePost,
     savePost,
-    unsavePost
+    unsavePost,
+    getSavedPosts
 };

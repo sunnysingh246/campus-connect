@@ -32,6 +32,15 @@ router.post("/:postId/like", verifyJWT, likePost);
 // Unlike a post
 router.delete("/:postId/like", verifyJWT, unlikePost);
 
+// Get all saved posts
+router.get("/saved", verifyJWT, getSavedPosts);
+
+// Save a post
+router.post("/:postId/save", verifyJWT, savePost);
+
+// Remove a saved post
+router.delete("/:postId/save", verifyJWT, unsavePost);
+
 
 export default router;
 
