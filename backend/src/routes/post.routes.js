@@ -6,7 +6,10 @@ import {
     updatePost,
     deletePost,
     likePost,
-    unlikePost
+    unlikePost,
+    savePost,
+    unsavePost,
+    getSavedPosts
 } from "../controllers/post.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -18,7 +21,7 @@ const router = Router()
 router.post("/", verifyJWT, createPost);
 
 //Get all post
-router.get("/",getAllPost);
+router.get("/", getAllPost);
 
 //update a post
 router.patch("/", verifyJWT, updatePost);

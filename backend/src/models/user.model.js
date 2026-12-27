@@ -2,11 +2,13 @@ import mongoose from "mongoose";
 import bcrypt from 'bcryptjs'
 
 const userSchema = new mongoose.Schema({
+    
     name: {
         type: String,
         required: true,
         trim: true
     },
+
     email: {
         type: String,
         required: [true, "Email is required"],
@@ -14,22 +16,26 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         trim: true
     },
+
     password: {
         type: String,
         required: true,
         minlength: 8,
         select: false
     },
+
     role: {
         type: String,
         enum: ["student", "teacher", "admin"],
         default: "student"
     },
+
     department: {
         type: String,
         required: true,
         trim: true
     },
+
     semester: {
         type: Number,
         min: 1,
@@ -38,6 +44,7 @@ const userSchema = new mongoose.Schema({
             return this.role === "student"
         }
     },
+
     profilePicture: {
         type: String,
         default: ""
@@ -69,13 +76,27 @@ const userSchema = new mongoose.Schema({
             default: ""
         }
     },
+
     savedPost: [
         {
             type: mongoose.Types.ObjectId,
             ref: "Post"
         }
-    ]
+    ],
 
+    followers: [
+        {
+            type: mongooseTypes.ObjectId,
+            ref: "User"
+        }
+    ],
+
+    following: [
+        {
+            type: mongoose.Types.ObjectId,
+            ref: "User"
+        }
+    ]
 }, { timestamps: true }
 );
 

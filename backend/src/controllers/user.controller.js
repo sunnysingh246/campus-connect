@@ -2,10 +2,6 @@ import User from "../models/user.model.js";
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import imagekit from "../config/imagekit.js";
-import { toFile } from "@imagekit/nodejs";
-import { randomUUID } from "crypto";
-
 
 
 //Get user profile
@@ -130,11 +126,75 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 });
 
 
-//Upload prorile picture
+//follw user
+const followUser = asyncHandler(async (req, res) => {
+    const { userId } = req.params;
+    const currentUserId = req.user._id;
+
+    if (currentUserId.toString() === userId) {
+        throw new ApiError(400, "You cannot follow yourself");
+    }
+
+    const userToFollow = await User.findById(userId);
+
+    if (!userToFollow) {
+        throw new ApiError(404, "User not found");
+    }
+
+    const currentUser = await User.findById(currentUserId);
+
+    if (currentUser.following.includes(userId)) {
+        throw new ApiError(400, "You are already following this user");
+    }
+
+    currentUser.following.push(userId);
+    userToFollow.followers.push(currentUserId);
+
+    await currentUser.save();
+    await userToFollow.save();
+
+    return res.status(200).json(
+        new ApiResponse(200, null, "User followed successfully")
+    );
+});
+
+//unfollow a user
+const unfollowUser = asyncHandler(async (req, res) => {
+    const { userId } = req.params;
+    const currentUserId = req.user._id;
+
+    const currentUser = await User.findById(currentUserId);
+    const userToUnfollow = await User.findById(userId);
+
+    if (!userToUnfollow) {
+        throw new ApiError(404, "User not found");
+    }
+
+    if (!currentUser.following.includes(userId)) {
+        throw new ApiError(400, "You are not following this user");
+    }
+
+    currentUser.following = currentUser.following.filter(
+        id => id.toString() !== userId
+    );
+
+    userToUnfollow.followers = userToUnfollow.followers.filter(
+        id => id.toString() !== currentUserId.toString()
+    );
+
+    await currentUser.save();
+    await userToUnfollow.save();
+
+    return res.status(200).json(
+        new ApiResponse(200, null, "User unfollowed successfully")
+    );
+});
 
 
 
 export {
     getUserProfile,
     updateUserProfile,
+    followUser,
+    unfollowUser
 };
