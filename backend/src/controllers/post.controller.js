@@ -260,7 +260,53 @@ const unlikePost = asyncHandler(async (req, res) => {
 });
 
 
+//save a post
+const savePost = asyncHandler(async (req, res) => {
+    const { postId } = req.params;
 
+    const post = await Post.findById(postId);
+
+    if (!post) {
+        throw new ApiError(404, "Post not found")
+    }
+
+    const user = await User.findById(req.user._id)
+    if (user.savedPost.includes(postId)) {
+        throw new ApiError(400, "Post already saved")
+    }
+
+    user.savedPost.push(postId);
+    await user.save();
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            user.savedPost,
+            "post saved successfully"
+        )
+    );
+
+});
+
+
+//Remove a saved post
+const unsavePost = asyncHandler(async (req, res) => {
+    const { postId } = req.params;
+    const user = await User.findById(user._id);
+
+    if (!user) {
+        throw new ApiError(404, "user not found")
+    }
+
+    user.savedPost = user.savedPost.filter(
+        id => id.toString() !== postId
+    );
+    await user.save()
+
+    return res.status(200).json(
+        new ApiResponse(200, user.savedPost, "Post removed from saved post")
+    );
+});
 
 export {
     createPost,
@@ -268,5 +314,7 @@ export {
     updatePost,
     deletePost,
     likePost,
-    unlikePost
+    unlikePost,
+    savePost,
+    unsavePost
 };

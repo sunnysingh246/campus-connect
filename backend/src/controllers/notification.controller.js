@@ -1,31 +1,41 @@
 import Notification from "../models/notification.model.js"
 import ApiError from "../utils/apiError.js"
 import ApiResponse from "../utils/apiResponse.js"
-import asyncHandeler from "../utils/asyncHandler.js"
+import asyncHandler from "../utils/asyncHandler.js"
 
 
 //Get all notification
-const getNotification = asyncHandeler(async (req, res) => {
+const getNotifications = asyncHandler(async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
 
-    const notification = await Notification.find({
+    const skip = (page - 1) * limit;
+
+    const notifications = await Notification.find({
         recipient: req.user._id
     })
         .populate("sender", "name profilePicture")
         .populate("post", "content")
         .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+    const totalNotifications = await Notification.countDocuments({
+        recipient: req.user._id
+    });
 
     return res.status(200).json(
-        new ApiResponse(
-            200,
-            notification,
-            "Notification fetched successfully"
-        )
+        new ApiResponse(200, {
+            notifications,
+            currentPage: page,
+            totalPages: Math.ceil(totalNotifications / limit),
+            totalNotifications
+        }, "Notifications fetched successfully")
     );
 });
 
-
-//mark notofication as read
-const markAsRead = asyncHandeler(async (req, res) => {
+//mark notification as read
+const markAsRead = asyncHandler(async (req, res) => {
 
     const { notificationId } = req.params;
 
@@ -53,7 +63,7 @@ const markAsRead = asyncHandeler(async (req, res) => {
 
 
 //Mark all notification as read
-const markAllAsRead = asyncHandeler(async (req, res) => {
+const markAllAsRead = asyncHandler(async (req, res) => {
 
     await Notification.updateMany(
         {
@@ -73,8 +83,7 @@ const markAllAsRead = asyncHandeler(async (req, res) => {
 })
 
 //Delete notification
-const deleteNotification = asyncHandeler(async (req, res) => {
-
+const deleteNotification = asyncHandler(async (req, res) => {
     const { notificationId } = req.params;
 
     const notification = await Notification.findOneAndDelete({
@@ -95,9 +104,26 @@ const deleteNotification = asyncHandeler(async (req, res) => {
     );
 });
 
+//Unread notification count
+const getUnreadNotificationCount = asyncHandler(async (req, res) => {
+    const unreadCount = Notification.countDocuments({
+        recipient: req.user._id,
+        isRead: false
+    })
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            { unreadCount },
+            "unread notifications fetched successfully"
+        )
+    );
+});
+
 export {
-    getNotification,
+    getNotifications,
     markAsRead,
     markAllAsRead,
-    deleteNotification
+    deleteNotification,
+    getUnreadNotificationCount
 }

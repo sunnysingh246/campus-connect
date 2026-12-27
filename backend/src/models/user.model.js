@@ -38,38 +38,44 @@ const userSchema = new mongoose.Schema({
             return this.role === "student"
         }
     },
-   profilePicture: {
-    type: String,
-    default: ""
-},
-
-bio: {
-    type: String,
-    trim: true,
-    maxlength: 300,
-    default: ""
-},
-
-skills: {
-    type: [String],
-    default: []
-},
-
-socialLinks: {
-    github: {
+    profilePicture: {
         type: String,
         default: ""
     },
-    linkedin: {
+
+    bio: {
         type: String,
+        trim: true,
+        maxlength: 300,
         default: ""
     },
-    portfolio: {
-        type: String,
-        default: ""
-    }
-},
-    
+
+    skills: {
+        type: [String],
+        default: []
+    },
+
+    socialLinks: {
+        github: {
+            type: String,
+            default: ""
+        },
+        linkedin: {
+            type: String,
+            default: ""
+        },
+        portfolio: {
+            type: String,
+            default: ""
+        }
+    },
+    savedPost: [
+        {
+            type: mongoose.Types.ObjectId,
+            ref: "Post"
+        }
+    ]
+
 }, { timestamps: true }
 );
 
