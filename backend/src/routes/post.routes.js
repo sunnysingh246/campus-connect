@@ -9,7 +9,8 @@ import {
     unlikePost,
     savePost,
     unsavePost,
-    getSavedPosts
+    getSavedPosts,
+    getFollowingFeed
 } from "../controllers/post.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -43,6 +44,9 @@ router.post("/:postId/save", verifyJWT, savePost);
 
 // Remove a saved post
 router.delete("/:postId/save", verifyJWT, unsavePost);
+
+//Get following feed
+router.get("/following", verifyJWT, getFollowingFeed);
 
 
 export default router;

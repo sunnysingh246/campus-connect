@@ -331,6 +331,32 @@ const getSavedPosts = asyncHandler(async (req, res) => {
     );
 });
 
+//Get following feed
+const getFollowingFeed = asyncHandler(async (req, res) => {
+    //Find user following by logged-in user
+    const { user } = await User.findById(req.user_id)
+        .select("following")
+
+    if (!user) {
+        throw new ApiError(404, "User not found")
+    }
+
+    //fetch feed from followed feed
+    const posts = await Post.find({
+        author: { $in: user.following }
+    })
+        .populate("author", "name profilePicture department semester")
+        .sort({ createdAt: -1 })
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            posts,
+            "Following feed fetched successfully"
+        )
+    )
+});
+
 export {
     createPost,
     getAllPost,
@@ -340,5 +366,6 @@ export {
     unlikePost,
     savePost,
     unsavePost,
-    getSavedPosts
+    getSavedPosts,
+    getFollowingFeed
 };

@@ -1,6 +1,4 @@
 import mongoose from "mongoose";
-import { types } from "node:util";
-
 
 const postSchema = new mongoose.Schema({
 
