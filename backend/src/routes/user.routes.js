@@ -5,7 +5,7 @@ import {
     updateUserProfile,
     followUser,
     unfollowUser
-    
+
 } from "../controllers/user.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -26,5 +26,11 @@ router.post("/:userId/follow", verifyJWT, followUser);
 
 // Unfollow a user
 router.delete("/:userId/follow", verifyJWT, unfollowUser);
+
+// Get followers
+router.get("/:userId/followers", verifyJWT, getFollowers);
+
+// Get following
+router.get("/:userId/following", verifyJWT, getFollowing);
 
 export default router;
