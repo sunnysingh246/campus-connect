@@ -4,7 +4,9 @@ import {
     getUserProfile,
     updateUserProfile,
     followUser,
-    unfollowUser
+    unfollowUser,
+    getFollowers,
+    getFollowings
 
 } from "../controllers/user.controller.js";
 
@@ -31,6 +33,6 @@ router.delete("/:userId/follow", verifyJWT, unfollowUser);
 router.get("/:userId/followers", verifyJWT, getFollowers);
 
 // Get following
-router.get("/:userId/following", verifyJWT, getFollowing);
+router.get("/:userId/following", verifyJWT, getFollowings);
 
 export default router;
