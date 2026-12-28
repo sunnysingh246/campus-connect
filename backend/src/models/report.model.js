@@ -27,7 +27,6 @@ const reportSchema = new mongoose.Schema({
         trim: true,
         maxlength: 500
     },
-
     status: {
         type: String,
         enum: ["pending", "reviewed", "resolved", "rejected"],

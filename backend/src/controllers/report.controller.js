@@ -1,0 +1,52 @@
+import Report from "../models/report.model";
+import Post from "../models/post.model";
+import ApiError from "../utils/apiError";
+import ApiResponse from "../utils/apiResponse";
+import asyncHandler from "../utils/asyncHandler";
+
+//Report a post
+const createReport = asyncHandler(async (req, res) => {
+    const { postId } = req.params;
+    const { reason, description } = req.body;
+
+    const validReasons = [
+        "spam",
+        "harassment",
+        "inappropriate",
+        "fake-information",
+        "other"
+    ];
+    if (!validReasons.includes(reason)) {
+        throw new ApiError(404, "Invalid report")
+    }
+
+    const post = await Post.findById(postId);
+    if (!post) {
+        throw new ApiError(404, "Post not found")
+    }
+
+    if (post.author.toString() == req.user._id.toString()) {
+        throw new ApiError(400, "You cannot report your own post")
+    }
+
+    const existigReport = await Post.findOne({
+        reporter: req.user._id,
+        post: postId
+    })
+    if (existigReport) {
+        throw new ApiError(400, "You have already reported this post")
+    }
+    
+    const report = await Report.create({
+        reporter: req.user._id,
+        post: postId,
+        reason,
+        description
+    });
+
+    return res.status(201).json(
+        new ApiResponse(201, report, "Post reported successfully")
+    );
+});
+
+export { createReport };
