@@ -190,11 +190,55 @@ const unfollowUser = asyncHandler(async (req, res) => {
     );
 });
 
+//Get followers
+const getFollowers = asyncHandler(async (req, res) => {
+
+    const { userId } = req.params
+    const user = User.findById(userId)
+        .populate("followers", "name profilePicture department semester")
+
+    if (!user) {
+        throw new ApiError(404, "user not found")
+    }
+
+    return res.ststus(200).json(
+        new ApiResponse(
+            200,
+            user.followers,
+            "followers fetched successfully"
+        )
+    );
+});
+
+
+//Get followings
+const getFollowings = asyncHandler(async (req, res) => {
+    const { userId } = req.params;
+    const user = User.findById(userId)
+        .populate("following", "name profilePicture department semester")
+
+    if (!user) {
+        throw new ApiError(400, "user not found")
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            user.following,
+            "Following list fetched successfully"
+        )
+    );
+
+});
+
+
 
 
 export {
     getUserProfile,
     updateUserProfile,
     followUser,
-    unfollowUser
+    unfollowUser,
+    getFollowers,
+    getFollowings
 };
