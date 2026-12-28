@@ -102,6 +102,13 @@ const getAllPost = asyncHandler(async (req, res) => {
 
         posts = await Post.find(filter)
             .populate("author", "name profilePicture department semester")
+            .populate({
+                path: "sharedFrom",
+                populate: {
+                    path: "author",
+                    select: "name profilePicture department semester"
+                }
+            })
             .sort(sortOption)
             .skip(skip)
             .limit(limit);
@@ -346,7 +353,14 @@ const getFollowingFeed = asyncHandler(async (req, res) => {
         author: { $in: user.following }
     })
         .populate("author", "name profilePicture department semester")
-        .sort({ createdAt: -1 })
+        .populate({
+            path: "sharedFrom",
+            populate: {
+                path: "author",
+                select: "name profilePicture department semester"
+            }
+        })
+        .sort({ createdAt: -1 });
 
     return res.status(200).json(
         new ApiResponse(
@@ -355,6 +369,40 @@ const getFollowingFeed = asyncHandler(async (req, res) => {
             "Following feed fetched successfully"
         )
     )
+});
+
+//share post
+const sharePost = asyncHandler(async (req, res) => {
+    const { postId } = req.params;
+    const { content } = req.body;
+
+    //find original post
+    const originalPost = await Post.findById(postId)
+
+    if (!originalPost) {
+        throw new ApiError(404, "Post not found")
+    }
+
+    //Prevent sharing a shared post (for now)
+    if (originalPost.sharedFrom) {
+        throw new ApiError(404, "Cannot share a already shared post")
+    }
+
+    //Create share post
+    const sharedPost = await Post.create(
+        {
+            author: req.user._id,
+            content: content || "",
+            sharedFrom: originalPost._id
+        }
+    )
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            sharedPost,
+            "Post shared successfully"
+        )
+    );
 });
 
 export {
@@ -367,5 +415,6 @@ export {
     savePost,
     unsavePost,
     getSavedPosts,
-    getFollowingFeed
+    getFollowingFeed,
+    sharePost
 };

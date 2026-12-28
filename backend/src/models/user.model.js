@@ -86,7 +86,7 @@ const userSchema = new mongoose.Schema({
 
     followers: [
         {
-            type: mongooseTypes.ObjectId,
+            type: mongoose.Types.ObjectId,
             ref: "User"
         }
     ],

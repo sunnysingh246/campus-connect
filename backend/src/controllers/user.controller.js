@@ -1,4 +1,5 @@
 import User from "../models/user.model.js";
+import Post from "../models/post.model.js";
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -22,7 +23,6 @@ const getUserProfile = asyncHandler(async (req, res) => {
             )
         );
 });
-
 
 // Update user profile
 const updateUserProfile = asyncHandler(async (req, res) => {
@@ -125,7 +125,6 @@ const updateUserProfile = asyncHandler(async (req, res) => {
         );
 });
 
-
 //follw user
 const followUser = asyncHandler(async (req, res) => {
     const { userId } = req.params;
@@ -210,7 +209,6 @@ const getFollowers = asyncHandler(async (req, res) => {
     );
 });
 
-
 //Get followings
 const getFollowings = asyncHandler(async (req, res) => {
     const { userId } = req.params;
@@ -231,8 +229,61 @@ const getFollowings = asyncHandler(async (req, res) => {
 
 });
 
+//search user
+const searchUsers = asyncHandler(async (req, res) => {
+    const { search } = req.query;
 
+    if (!search || !search.trim()) {
+        throw new ApiError(400, "Search querry is required")
+    }
 
+    const users = await User.find({
+        $or: [
+            { name: { $regex: search, $options: "i" } },
+            { email: { $regex: search, $options: "i" } },
+            { department: { $regex: search, $options: "i" } }
+        ]
+    }).select("name email department semester profilePicture")
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            users,
+            "Users fetched successfully"
+        )
+    );
+});
+
+//get profile stats
+const getProfileStats = asyncHandler(async (req, res) => {
+    const userId = req.user._id;
+    const user = await User.findById(userId).select(
+        "followers following savedPost"
+    )
+
+    if (!user) {
+        throw new ApiError(400, "user not found")
+    }
+    const totalPosts = await Post.countDocuments(
+        { author: userId }
+    )
+
+    const totalFollowers = user.followers.length;
+    const totalFollowings = user.following.length;
+    const totalSavedPosts = user.savedPost.length;
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {
+                totalFollowers,
+                totalFollowings,
+                totalSavedPosts
+            },
+            "Profile statistics fetched successfully"
+        )
+    )
+});
 
 export {
     getUserProfile,
@@ -240,5 +291,7 @@ export {
     followUser,
     unfollowUser,
     getFollowers,
-    getFollowings
+    getFollowings,
+    searchUsers,
+    getProfileStats
 };

@@ -6,8 +6,9 @@ import {
     followUser,
     unfollowUser,
     getFollowers,
-    getFollowings
-
+    getFollowings,
+    searchUsers,
+    getProfileStats
 } from "../controllers/user.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -34,5 +35,11 @@ router.get("/:userId/followers", verifyJWT, getFollowers);
 
 // Get following
 router.get("/:userId/following", verifyJWT, getFollowings);
+
+//Search user
+router.get("/search", verifyJWT, searchUsers);
+
+// Get logged-in user's profile statistics
+router.get("/profile/stats", verifyJWT, getProfileStats);
 
 export default router;

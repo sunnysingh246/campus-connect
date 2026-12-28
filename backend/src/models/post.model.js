@@ -22,11 +22,17 @@ const postSchema = new mongoose.Schema({
 
     likes: [
         {
-            type:mongoose.Types.ObjectId,
+            type: mongoose.Types.ObjectId,
             ref: "User"
         },
 
-    ]
+    ],
+    
+    sharedFrom: {
+        type: mongoose.Types.ObjectId,
+        ref: "Post",
+        default: null
+    }
 }, { timestamps: true })
 
 const Post = mongoose.model("Post", postSchema);

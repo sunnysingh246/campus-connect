@@ -10,7 +10,8 @@ import {
     savePost,
     unsavePost,
     getSavedPosts,
-    getFollowingFeed
+    getFollowingFeed,
+    sharePost
 } from "../controllers/post.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
@@ -47,6 +48,9 @@ router.delete("/:postId/save", verifyJWT, unsavePost);
 
 //Get following feed
 router.get("/following", verifyJWT, getFollowingFeed);
+
+// Share an existing post
+router.post("/:postId/share", verifyJWT, sharePost);
 
 
 export default router;
