@@ -2,7 +2,8 @@ import { Router } from "express";
 
 import {
     createReport,
-    getAllReports
+    getAllReports,
+    updateReportStatus
 } from "../controllers/report.controller.js";
 
 import {
@@ -21,6 +22,14 @@ router.get(
     verifyJWT,
     authorizeRoles("admin"),
     getAllReports
+);
+
+// Admin: Update report status
+router.patch(
+    "/:reportId/status",
+    verifyJWT,
+    authorizeRoles("admin"),
+    updateReportStatus
 );
 
 export default router;

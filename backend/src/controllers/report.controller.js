@@ -70,4 +70,43 @@ const getAllReports = asyncHandler(async (req, res) => {
     );
 });
 
-export { createReport, getAllReports};
+//update report status
+const updateReportStatus = asyncHandler(async (req, res) => {
+    const { reportId } = req.params;
+    const { status } = req.body;
+
+    const allowedStatuses = [
+        "pending",
+        "reviewed",
+        "resolved",
+        "rejected"
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+        throw new ApiError(400, "Invalid report")
+    }
+
+    const report = await Report.findByIdAndUpdate(
+        reportId,
+        { status },
+        { new: true, runValidators: true }
+    );
+
+    if (!report) {
+        throw new ApiError(400, "Report not found")
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            report,
+            "Report status updated successfully"
+        )
+    );
+});
+
+export {
+    createReport,
+    getAllReports,
+    updateReportStatus
+};
