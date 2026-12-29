@@ -36,7 +36,7 @@ const createReport = asyncHandler(async (req, res) => {
     if (existigReport) {
         throw new ApiError(400, "You have already reported this post")
     }
-    
+
     const report = await Report.create({
         reporter: req.user._id,
         post: postId,
@@ -49,4 +49,25 @@ const createReport = asyncHandler(async (req, res) => {
     );
 });
 
-export { createReport };
+//Get all report
+const getAllReports = asyncHandler(async (req, res) => {
+    const reports = await Report.find()
+        .populate("reporter", "name email profilePicture")
+        .populate({
+            path: "post",
+            populate: {
+                path: author,
+                select: "name email profilePicture"
+            }
+        })
+        .sort({ createdAt: -1 })
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            reports,
+            "All reports fetched Successfully"
+        )
+    );
+});
+
+export { createReport, getAllReports};
