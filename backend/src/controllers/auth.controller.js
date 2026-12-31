@@ -75,9 +75,19 @@ const loginUser = asyncHandler(async (req, res) => {
     }
 
     const isPasswordCorrect = await user.isPasswordCorrect(password);
+
     if (!isPasswordCorrect) {
-        throw new ApiError(401, "Invalid credentials")
+        throw new ApiError(401, "Invalid credentials");
     }
+
+    // Block deactivated accounts
+    if (user.isDeleted) {
+        throw new ApiError(
+            403,
+            "Your account is deactivated. Please recover your account."
+        );
+    }
+
 
     const token = generateToken(user)
 

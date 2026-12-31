@@ -3,6 +3,7 @@ import Post from "../models/post.model.js";
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import cookieOption from "../utils/cookieOption.js"
 
 
 //Get user profile
@@ -285,6 +286,70 @@ const getProfileStats = asyncHandler(async (req, res) => {
     )
 });
 
+// delete own account
+const deleteOwnAccount = asyncHandler(async (req, res) => {
+    const { password, confirmPassword } = req.body;
+
+    // Validate passwords
+    if (!password || !confirmPassword) {
+        throw new ApiError(
+            400,
+            "Password and confirm password are required"
+        );
+    }
+
+    if (password !== confirmPassword) {
+        throw new ApiError(
+            400,
+            "Password and confirm password do not match"
+        );
+    }
+
+    // Fetch user with password
+    const user = await User.findById(req.user._id).select("+password");
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    if (user.isDeleted) {
+        throw new ApiError(400, "Account is already deactivated");
+    }
+
+    // Verify current password
+    const isPasswordCorrect = await user.isPasswordCorrect(password);
+
+    if (!isPasswordCorrect) {
+        throw new ApiError(401, "Incorrect password");
+    }
+
+    // Calculate recovery deadline
+    const deletedAt = new Date();
+
+    const recoveryExpiresAt = new Date(
+        deletedAt.getTime() + 30 * 24 * 60 * 60 * 1000
+    );
+
+    // Deactivate account
+    user.isDeleted = true;
+    user.deletedAt = deletedAt;
+    user.recoveryExpiresAt = recoveryExpiresAt;
+
+    await user.save();
+
+    // Clear authentication cookie
+    res.clearCookie("accessToken", cookieOption);
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            { recoveryExpiresAt },
+            "Account deactivated successfully. You can recover it within 30 days."
+        )
+    );
+});
+
+
 export {
     getUserProfile,
     updateUserProfile,
@@ -293,5 +358,6 @@ export {
     getFollowers,
     getFollowings,
     searchUsers,
-    getProfileStats
+    getProfileStats,
+    deleteOwnAccount
 };

@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema({
-    
+
     name: {
         type: String,
         required: true,
@@ -96,7 +96,22 @@ const userSchema = new mongoose.Schema({
             type: mongoose.Types.ObjectId,
             ref: "User"
         }
-    ]
+    ],
+
+    isDeleted: {
+        type: Boolean,
+        default: false
+    },
+
+    deletedAt: {
+        type: Date,
+        default: null
+    },
+
+    recoveryExpiresAt: {
+        type: Date,
+        default: null
+    }
 }, { timestamps: true }
 );
 

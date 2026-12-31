@@ -39,6 +39,10 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
         throw new ApiError(401, "User no longer exists");
     }
 
+    if (user.isDeleted) {
+        throw new ApiError(403, "Your account is deactivated. Please recover your account.");
+    }
+
     req.user = user;
 
     next();
@@ -59,7 +63,7 @@ const authorizeRoles = (...roles) => {
         next();
 
     };
- 
+
 };
 
 
