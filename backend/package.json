@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon src/index.js",
+    "dev": "cross-env NODE_USE_SYSTEM_CA=1 nodemon src/index.js",
     "start": "node src/index.js"
   },
   "keywords": [],
@@ -24,6 +24,7 @@
     "nodemailer": "^11.4.1"
   },
   "devDependencies": {
+    "cross-env": "^10.1.0",
     "nodemon": "^3.1.14"
   }
 }

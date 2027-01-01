@@ -12,6 +12,7 @@ import transporter from "../config/email.js";
 
 
 
+
 //Register user
 const registerUser = asyncHandler(async (req, res) => {
     const { name, email, password, department, semester } = req.body;
@@ -218,11 +219,73 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 });
 
 
+//Reset password controller
+const resetPassword = asyncHandler(async (req, res) => {
+    const { token } = req.params;
+    const { newPassword, confirmPassword } = req.body;
+
+    //Validate input
+    if (!token || !newPassword || !confirmPassword) {
+        throw new ApiError(
+            400,
+            "Token,newPassword and confirmPassowrd is required"
+        )
+    }
+
+    if (newPassword !== confirmPassword) {
+        throw new ApiError(400, "Password do not match")
+    }
+
+    if (newPassword.length < 8) {
+        throw new ApiError(
+            400,
+            "Password must be at least 8 characters long"
+        )
+    }
+
+    //Hash received token
+    const hashedToken = crypto
+        .createHash("sha256")
+        .update(token)
+        .digest("hex");
+
+    //find user with valid reset token
+    const user = await User.findOne({
+        resetPasswordToken: hashedToken,
+        resetPasswordExpires: { $gt: new Date() },
+        resetPasswordUsed: false
+    });
+
+    if (!user) {
+        throw new ApiError(400, "Invalid or expired reset password link")
+    }
+
+    //Update password
+    user.password = newPassword
+
+    //Invalidate reset token
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+    user.resetPasswordUsed = true
+
+    await user.save()
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {},
+            "Password reset successfully. Please login with your new password"
+        )
+    );
+})
+
+
 export {
     registerUser,
     loginUser,
     logoutUser,
     getCurrentUser,
-    forgotPassword
+    forgotPassword,
+    resetPassword
 }
 
