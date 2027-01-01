@@ -1,8 +1,8 @@
-import Report from "../models/report.model";
-import Post from "../models/post.model";
-import ApiError from "../utils/apiError";
-import ApiResponse from "../utils/apiResponse";
-import asyncHandler from "../utils/asyncHandler";
+import Report from "../models/report.model.js";
+import Post from "../models/post.model.js";
+import ApiError from "../utils/apiError.js";
+import ApiResponse from "../utils/apiResponse.js";
+import asyncHandler from "../utils/asyncHandler.js";
 
 //Report a post
 const createReport = asyncHandler(async (req, res) => {

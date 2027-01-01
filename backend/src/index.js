@@ -4,6 +4,7 @@ import "dotenv/config"
 
 import app from "./app.js";
 import connectDB from "./config/database.js";
+import "./config/email.js"
 
 const PORT = process.env.PORT || 8000;
 

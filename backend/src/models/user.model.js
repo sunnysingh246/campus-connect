@@ -111,6 +111,21 @@ const userSchema = new mongoose.Schema({
     recoveryExpiresAt: {
         type: Date,
         default: null
+    },
+
+    resetPasswordToken: {
+        type: String,
+        default: null
+    },
+
+    resetPasswordExpire: {
+        type: Date,
+        default: null
+    },
+
+    resetPasswordUsed: {
+        type: Boolean,
+        default: null
     }
 }, { timestamps: true }
 );
