@@ -4,7 +4,8 @@ import {
     registerUser,
     loginUser,
     logoutUser,
-    getCurrentUser
+    getCurrentUser,
+    forgotPassword
 } from "../controllers/auth.controller.js";
 
 import {
@@ -19,6 +20,8 @@ const router = Router();
 router.post("/register", registerUser);
 
 router.post("/login", loginUser);
+
+router.post("/forgot-password", forgotPassword);
 
 
 // Protected routes

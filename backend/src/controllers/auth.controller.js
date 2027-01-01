@@ -7,6 +7,9 @@ import asyncHandler from "../utils/asyncHandler.js";
 import generateToken from "../utils/generateTken.js";
 import cookieOption from "../utils/cookieOption.js";
 
+import crypto from "crypto";
+import transporter from "../config/email.js";
+
 
 
 //Register user
@@ -106,6 +109,79 @@ const loginUser = asyncHandler(async (req, res) => {
 
 });
 
+//Forgot passowrd
+const forgotPassword = asyncHandler(async (req, res) => {
+    const { email } = req.body;
+
+    if (!email || typeof email !== "string") {
+        throw new ApiError(400, "Email is required");
+    }
+
+    const user = await User.findOne({
+        email: email.trim().toLowerCase()
+    });
+
+    // Avoid revealing whether an email is registered
+    if (!user) {
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                {},
+                "If the email is registered, a password reset link will be sent."
+            )
+        );
+    }
+
+    // Generate secure reset token
+    const resetToken = crypto.randomBytes(32).toString("hex");
+
+    // Hash token before storing it
+    const hashedToken = crypto
+        .createHash("sha256")
+        .update(resetToken)
+        .digest("hex");
+
+    user.resetPasswordToken = hashedToken;
+    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+    user.resetPasswordUsed = false;
+
+    await user.save({ validateBeforeSave: false });
+
+    // Create reset link
+    const resetURL =
+        `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+
+    try {
+        await transporter.sendMail({
+            from: `"CampusConnect" <${process.env.EMAIL_USER}>`,
+            to: user.email,
+            subject: "CampusConnect Password Reset",
+            html: `
+                <h2>Password Reset Request</h2>
+                <p>You requested to reset your CampusConnect password.</p>
+                <p>This link expires in 15 minutes.</p>
+                <a href="${resetURL}">Reset Password</a>
+                <p>If you didn't request this, ignore this email.</p>
+            `
+        });
+    } catch (error) {
+        user.resetPasswordToken = null;
+        user.resetPasswordExpires = null;
+        user.resetPasswordUsed = false;
+
+        await user.save({ validateBeforeSave: false });
+
+        throw new ApiError(500, "Unable to send password reset email");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {},
+            "If the email is registered, a password reset link will be sent."
+        )
+    );
+});
 
 
 // Logout user
@@ -146,6 +222,7 @@ export {
     registerUser,
     loginUser,
     logoutUser,
-    getCurrentUser
+    getCurrentUser,
+    forgotPassword
 }
 

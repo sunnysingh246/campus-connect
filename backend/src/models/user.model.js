@@ -118,7 +118,7 @@ const userSchema = new mongoose.Schema({
         default: null
     },
 
-    resetPasswordExpire: {
+    resetPasswordExpires: {
         type: Date,
         default: null
     },
