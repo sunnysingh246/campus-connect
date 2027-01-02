@@ -35,6 +35,7 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
 
     const user = await User.findById(decodedToken.id);
 
+
     if (!user) {
         throw new ApiError(401, "User no longer exists");
     }
@@ -43,6 +44,12 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
         throw new ApiError(403, "Your account is deactivated. Please recover your account.");
     }
 
+    if (decodedToken.tokenVersion !== user.tokenVersion) {
+        throw new ApiError(
+            401,
+            "Session expired. Please login again."
+        );
+    }
     req.user = user;
 
     next();

@@ -125,7 +125,12 @@ const userSchema = new mongoose.Schema({
 
     resetPasswordUsed: {
         type: Boolean,
-        default: null
+        default: false
+    },
+
+    tokenVersion: {
+        type: Number,
+        default: 0
     }
 }, { timestamps: true }
 );

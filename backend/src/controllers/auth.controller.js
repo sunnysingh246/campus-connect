@@ -11,8 +11,6 @@ import crypto from "crypto";
 import transporter from "../config/email.js";
 
 
-
-
 //Register user
 const registerUser = asyncHandler(async (req, res) => {
     const { name, email, password, department, semester } = req.body;
@@ -235,7 +233,6 @@ const resetPassword = asyncHandler(async (req, res) => {
     if (newPassword !== confirmPassword) {
         throw new ApiError(400, "Password do not match")
     }
-
     if (newPassword.length < 8) {
         throw new ApiError(
             400,
@@ -261,7 +258,10 @@ const resetPassword = asyncHandler(async (req, res) => {
     }
 
     //Update password
-    user.password = newPassword
+    user.password = newPassword;
+
+    // Invalidate all previous login sessions
+    user.tokenVersion += 1;
 
     //Invalidate reset token
     user.resetPasswordToken = null;
